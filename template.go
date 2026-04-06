@@ -439,11 +439,9 @@ func writeDebianWatch(dir, gopkg, debsrc string, hasRelease bool, repack bool) e
 		fmt.Fprintf(f, "#Dist: https://github.com/%s/%s\n", owner, repo)
 	}
 
-	// If upstream release was repacked, use suffix '+ds1' to continue the Go
-	// team's historical convention in suffix naming
 	if repack {
-		log.Printf("Setting debian/watch to repack with suffix +ds1")
-		fmt.Fprint(f, "Repack-Suffix: +ds1\n")
+		log.Printf("Setting debian/watch to repack with suffix +ds")
+		fmt.Fprint(f, "Repack-Suffix: +ds\n")
 		fmt.Fprint(f, "DVersion-Mangle: auto\n")
 	}
 
