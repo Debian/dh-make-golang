@@ -9,8 +9,9 @@ Uploaders:
  Martina Ferrari <tina@debian.org>,
  Otto Kekäläinen <otto@debian.org>,
 Build-Depends:
- debhelper-compat (= 13),
+ debhelper-compat (= 14),
  dh-sequence-golang,
+ dh-sequence-single-binary,
  git,
  golang-any (>= 2:1.21~),
  golang-github-charmbracelet-glamour-dev,
@@ -36,13 +37,9 @@ Depends:
  git-buildpackage,
  golang-any,
  pristine-tar,
- ${misc:Depends},
- ${shlibs:Depends},
 Recommends:
  default-mta | mail-transport-agent,
  golang-golang-x-tools,
-Static-Built-Using:
- ${misc:Static-Built-Using},
 Description: tool that converts Go packages into Debian package source
  dh-make-golang is a tool to automatically create Debian packaging for Go
  packages. Its goal is to automate away as much of the work as possible when
