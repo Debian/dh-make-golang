@@ -1,17 +1,17 @@
 #!/usr/bin/make -f
 
 export DH_GOLANG_INSTALL_EXTRA := description.json
+# golang.org/x/tools/go/vcs v0.1.0-deprecated is not packaged in Debian
+export DH_GOLANG_MODULE_MAPPINGS := \
+	golang.org/x/tools/go/vcs:VENDORED/golang.org/x/tools/go/vcs
 
 %:
 	dh $@ --builddirectory=debian/_build --buildsystem=golang
 
 execute_after_dh_auto_configure:
-	# golang.org/x/tools/go/vcs v0.1.0-deprecated
-	ln -s $(CURDIR)/debian/go/src \
-	    debian/_build/src/github.com/Debian/dh-make-golang/vendor
-	# github.com/google/go-github/github (with Go modules disabled)
-	sed -i -e 's#go-github/v[0-9]\+/github#go-github/github#' \
-	    debian/_build/src/github.com/Debian/dh-make-golang/main.go
+	mkdir -p debian/_build/src/VENDORED/golang.org/x/tools/go
+	cp -a debian/go/src/golang.org/x/tools/go/vcs \
+	    debian/_build/src/VENDORED/golang.org/x/tools/go/
 
 override_dh_auto_install:
 	dh_auto_install -- --no-source

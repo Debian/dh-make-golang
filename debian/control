@@ -10,11 +10,12 @@ Uploaders:
  Otto Kekäläinen <otto@debian.org>,
 Build-Depends:
  debhelper-compat (= 14),
- dh-sequence-golang,
+ dh-go,
  dh-sequence-single-binary,
  git,
  golang-any (>= 2:1.21~),
  golang-github-charmbracelet-glamour-dev,
+ golang-github-dlclark-regexp2-dev,
  golang-github-google-go-github-dev (>= 60),
  golang-github-gregjones-httpcache-dev,
  golang-github-mattn-go-isatty-dev,
