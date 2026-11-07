@@ -6,12 +6,12 @@ export DH_GOLANG_MODULE_MAPPINGS := \
 	golang.org/x/tools/go/vcs:VENDORED/golang.org/x/tools/go/vcs
 
 %:
-	dh $@ --builddirectory=debian/_build --buildsystem=golang
+	dh $@
 
 execute_after_dh_auto_configure:
-	mkdir -p debian/_build/src/VENDORED/golang.org/x/tools/go
+	mkdir -p _build/src/VENDORED/golang.org/x/tools/go
 	cp -a debian/go/src/golang.org/x/tools/go/vcs \
-	    debian/_build/src/VENDORED/golang.org/x/tools/go/
+	    _build/src/VENDORED/golang.org/x/tools/go/
 
 override_dh_auto_install:
 	dh_auto_install -- --no-source
