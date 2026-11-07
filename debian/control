@@ -8,6 +8,7 @@ Uploaders:
  Aloïs Micard <creekorful@debian.org>,
  Martina Ferrari <tina@debian.org>,
  Otto Kekäläinen <otto@debian.org>,
+ Tiago Ilieve <tiago.myhro@gmail.com>,
 Build-Depends:
  debhelper-compat (= 14),
  dh-go,
