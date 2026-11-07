@@ -6,7 +6,7 @@ export DH_GOLANG_MODULE_MAPPINGS := \
 	golang.org/x/tools/go/vcs:VENDORED/golang.org/x/tools/go/vcs
 
 %:
-	dh $@
+	dh $@ --with=golang
 
 execute_after_dh_auto_configure:
 	mkdir -p _build/src/VENDORED/golang.org/x/tools/go
