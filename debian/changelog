@@ -1,3 +1,22 @@
+dh-make-golang (0.8.3-2) unstable; urgency=medium
+
+  * Bump Debhelper compat to 14
+    - Add 'dh-sequence-single-binary' build-dep to avoid DH warning.
+    - Drop redundant auto-injected substvars.
+    - Add 'd/dh-make-golang.install' to avoid dh_missing error.
+  * Bump Debian Policy version to 4.7.4
+  * Migrate to dh-go
+    - Add 'golang-github-dlclark-regexp2-dev' build-dep. This ensures the
+      build won't look for files in the v2 version of this package.
+    - Add DH_GOLANG_MODULE_MAPPINGS for vendored dependency.
+    - Drop go-github import path rewrite, no longer needed with Go modules.
+  * Stop using --builddirectory/--buildsystem DH args
+  * Add --with=golang DH arg
+    - Required so we don't lose Static-Built-Using information.
+  * Add myself to Uploaders and d/copyright
+
+ -- Tiago Ilieve <tiago.myhro@gmail.com>  Sun, 08 Nov 2026 02:00:28 +0000
+
 dh-make-golang (0.8.3-1) unstable; urgency=medium
 
   * New upstream release 0.8.3:
