@@ -925,8 +925,11 @@ func execMake(args []string, usage func()) {
 	}
 
 	// vendorDirs refers to the upstream vendor/ directory which is automatically excluded during repack.
+	// The suffix starts at 1 so a later repack iteration reads as +ds2 rather
+	// than turning a bare +ds into +ds1, which keeps it uniform with the other
+	// Debian version designators such as +nmu1 and +b1.
 	if len(u.vendorDirs) > 0 || u.hasGodeps {
-		u.version += "+ds"
+		u.version += "+ds1"
 	}
 
 	if pkgType == typeGuess {
