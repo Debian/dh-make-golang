@@ -1,3 +1,17 @@
+dh-make-golang (0.8.4-1) unstable; urgency=medium
+
+  * New upstream release 0.8.4:
+    - tests: Add unit tests for getGolangBinaries
+    - ci-test: Bump Go versions to 1.24 and 1.26
+    - Add pgregory to known hosts
+    - Fix invalid syntax in gitlab-ci.yml (regression from af68dbf)
+    - Add manpage doc for clone and check-depends commands
+    - Prevent nil pointer dereference in forceRemoveAll
+    - Update debian/watch generation to use v5 templates
+    - Update golang.org/x/mod to support the go.mod tool directive
+
+ -- Otto Kekäläinen <otto@debian.org>  Sat, 19 Dec 2026 15:15:15 +0000
+
 dh-make-golang (0.8.3-2) unstable; urgency=medium
 
   * Bump Debhelper compat to 14
