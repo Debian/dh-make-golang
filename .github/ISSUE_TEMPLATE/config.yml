@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report an issue on Salsa
+    url: https://salsa.debian.org/go-team/packages/dh-make-golang/-/issues
+    about: GitHub is only a mirror. Please report issues on Salsa.
