@@ -1,3 +1,9 @@
+> [!IMPORTANT]
+> **Primary development has moved to [Salsa](https://salsa.debian.org/go-team/packages/dh-make-golang).**
+> This GitHub repository is a mirror only. Please report issues in the
+> [Debian Bug Tracking System](https://bugs.debian.org/cgi-bin/pkgreport.cgi?repeatmerged=no&src=dh-make-golang)
+> and submit merge requests on Salsa.
+
 ![CI Test](https://github.com/Debian/dh-make-golang/actions/workflows/ci-test.yml/badge.svg)
 
 dh-make-golang is a tool to automatically create Debian packaging for Go

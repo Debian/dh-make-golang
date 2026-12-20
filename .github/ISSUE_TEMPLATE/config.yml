@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report an issue in the Debian BTS
+    url: https://bugs.debian.org/cgi-bin/pkgreport.cgi?repeatmerged=no&src=dh-make-golang
+    about: GitHub is only a mirror. Please report issues in the Debian BTS.
