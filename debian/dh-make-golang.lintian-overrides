@@ -1,0 +1,3 @@
+# The misspelling is in an XML syntax definition embedded by
+# golang-github-alecthomas-chroma-v2, not in dh-make-golang itself.
+dh-make-golang: spelling-error-in-binary preceed precede [usr/bin/dh-make-golang]
