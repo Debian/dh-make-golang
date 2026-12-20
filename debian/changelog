@@ -1,3 +1,13 @@
+dh-make-golang (0.9.0) UNRELEASED; urgency=medium
+
+  * Make dh-make-golang a native package developed on Salsa (Closes: #1101032)
+    - Drop Debian revision and plan to release next version as 0.9.0
+    - Drop upstream metadata, watch and gbp.conf files that are no obsolete
+    - Change quilt format to 'native'
+    - Point Homepage and X-Go-Import-Path to Salsa location
+
+ -- Otto Kekäläinen <otto@debian.org>  Sun, 20 Dec 2026 15:15:15 +0000
+
 dh-make-golang (0.8.4-1) unstable; urgency=medium
 
   * New upstream release 0.8.4:

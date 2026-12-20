@@ -1,4 +1,4 @@
-module github.com/Debian/dh-make-golang
+module salsa.debian.org/go-team/packages/dh-make-golang
 
 go 1.24.0
 
