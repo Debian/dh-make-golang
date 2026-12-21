@@ -1,13 +1,19 @@
-# Keep this file in sync with .github/workflows/ci-test.yml.
+# Keep the ci-test job in sync with .github/workflows/ci-test.yml.
 workflow:
   rules:
     - if: '$CI_COMMIT_MESSAGE =~ /\[ci skip\]|\[skip ci\]/'
       when: never
     - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
 
+stages:
+  - test
+  - package
+
 ci-test:
+  stage: test
   image: golang:${GO_VERSION}
   parallel:
     matrix:
@@ -35,3 +41,27 @@ ci-test:
     name: dh-make-golang_test-run_go${GO_VERSION}
     paths:
       - _test-run/
+
+# Once all native tests pass, also run Salsa CI.
+Salsa-CI:
+  stage: package
+  trigger:
+    include: debian/salsa-ci.yml
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: always
+    # Avoid duplicated pipelines; do not run detached merge-request pipelines.
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: never
+    # Do not package tags unless explicitly enabled.
+    - if: '$CI_COMMIT_TAG != null && $SALSA_CI_ENABLE_PIPELINE_ON_TAGS !~ /^(1|yes|true)$/'
+      when: never
+    # Test packaging automatically whenever it changes.
+    - changes:
+        - debian/**
+      when: always
+    # Otherwise run Salsa CI whenever Debian packaging exists.
+    - exists:
+        - debian/**
+      when: always
+    - when: never
