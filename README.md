@@ -4,7 +4,7 @@
 > [Debian Bug Tracking System](https://bugs.debian.org/cgi-bin/pkgreport.cgi?repeatmerged=no&src=dh-make-golang)
 > and submit merge requests on Salsa.
 
-![CI Test](https://github.com/Debian/dh-make-golang/actions/workflows/ci-test.yml/badge.svg)
+![CI pipeline](https://salsa.debian.org/go-team/packages/dh-make-golang/badges/main/pipeline.svg)
 
 dh-make-golang is a tool to automatically create Debian packaging for Go
 packages. Its goal is to automate away as much of the work as possible when
@@ -37,7 +37,7 @@ dh-make-golang may query:
   megabytes to be transferred, so be careful if you are on a metered internet
   connection.
 * The output of
-  [filter-packages.sh](https://github.com/Debian/dh-make-golang/blob/master/filter-packages.sh),
+  [filter-packages.sh](https://salsa.debian.org/go-team/packages/dh-make-golang/-/blob/main/filter-packages.sh),
   hosted on https://people.debian.org/~stapelberg/dh-make-golang/. This is used
   to figure out whether dependencies are already packaged in Debian, and
   whether you are about to duplicate somebody else’s work.
