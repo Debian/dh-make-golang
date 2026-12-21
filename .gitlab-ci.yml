@@ -1,0 +1,37 @@
+# Keep this file in sync with .github/workflows/ci-test.yml.
+workflow:
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /\[ci skip\]|\[skip ci\]/'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+ci-test:
+  image: golang:${GO_VERSION}
+  parallel:
+    matrix:
+      - GO_VERSION: ['1.24', '1.26']
+
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends git-buildpackage pristine-tar pandoc
+
+  script:
+    - gofmt -w -s .
+    - git diff --exit-code --color
+    - go install -v ./...
+    - go test -v ./...
+    - go vet ./...
+    - pandoc -f markdown -t man -s dh-make-golang.md -o dh-make-golang.1
+    - |
+      git config --global user.email "dh-make-golang@debian.org"
+      git config --global user.name "dh-make-golang on GitLab"
+      mkdir -p _test-run
+      cd _test-run
+      "$(go env GOPATH)/bin/dh-make-golang" -type p -pristine-tar -program_package_name gh github.com/cli/cli
+
+  artifacts:
+    name: dh-make-golang_test-run_go${GO_VERSION}
+    paths:
+      - _test-run/
