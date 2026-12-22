@@ -294,6 +294,11 @@ func (u *upstream) findDependencies(gopath, repo string) error {
 		if p == "" {
 			continue // skip separators between import types
 		}
+
+		if p != repo && strings.EqualFold(p, repo) {
+			return fmt.Errorf("import path case mismatch: please import the package as %q instead of %q", p, repo)
+		}
+
 		// Strip packages that are included in the repository we are packaging.
 		if strings.HasPrefix(p, repo+"/") || p == repo {
 			continue
