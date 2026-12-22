@@ -230,8 +230,26 @@ func (u *upstream) tar(gopath, repo string) error {
 // findMains finds main packages within the repo (useful to auto-detect the
 // package type).
 func (u *upstream) findMains(gopath, repo string) error {
+	log.Printf("Determining main packages\n")
+
+	dir := filepath.Join(gopath, "src", repo)
+	goMod := filepath.Join(dir, "go.mod")
+
+	if _, err := os.Stat(goMod); errors.Is(err, os.ErrNotExist) {
+		initCmd := exec.Command("go", "mod", "init", repo)
+		initCmd.Dir = dir
+		initCmd.Env = passthroughEnv()
+		initCmd.Stderr = os.Stderr
+		log.Println("findMains: Running", initCmd, "in", initCmd.Dir)
+		if err := initCmd.Run(); err != nil {
+			return fmt.Errorf("go mod init %s: %w", repo, err)
+		}
+		defer os.Remove(goMod)
+	} else if err != nil {
+		return fmt.Errorf("stat %s: %w", goMod, err)
+	}
 	cmd := exec.Command("go", "list", "-e", "-f", "{{.ImportPath}} {{.Name}}", repo+"/...")
-	cmd.Dir = filepath.Join(gopath, "src", repo)
+	cmd.Dir = dir
 	cmd.Env = passthroughEnv()
 	cmd.Stderr = os.Stderr
 	log.Println("findMains: Running", cmd, "in", cmd.Dir)
@@ -241,7 +259,7 @@ func (u *upstream) findMains(gopath, repo string) error {
 		// See https://bugs.debian.org/992610
 		log.Printf("Retrying without appending \"/...\" to repo")
 		cmd = exec.Command("go", "list", "-e", "-f", "{{.ImportPath}} {{.Name}}", repo)
-		cmd.Dir = filepath.Join(gopath, "src", repo)
+		cmd.Dir = dir
 		cmd.Env = passthroughEnv()
 		cmd.Stderr = os.Stderr
 		log.Println("findMains: Running", cmd, "in", cmd.Dir)
@@ -269,18 +287,35 @@ func (u *upstream) findMains(gopath, repo string) error {
 func (u *upstream) findDependencies(gopath, repo string) error {
 	log.Printf("Determining dependencies\n")
 
+	dir := filepath.Join(gopath, "src", repo)
+	goMod := filepath.Join(dir, "go.mod")
+
+	if _, err := os.Stat(goMod); errors.Is(err, os.ErrNotExist) {
+		initCmd := exec.Command("go", "mod", "init", repo)
+		initCmd.Dir = dir
+		initCmd.Env = passthroughEnv()
+		initCmd.Stderr = os.Stderr
+		log.Println("findDependencies: Running", initCmd, "in", initCmd.Dir)
+		if err := initCmd.Run(); err != nil {
+			return fmt.Errorf("go mod init %s: %w", repo, err)
+		}
+		defer os.Remove(goMod)
+	} else if err != nil {
+		return fmt.Errorf("stat %s: %w", goMod, err)
+	}
+
 	cmd := exec.Command("go", "list", "-e", "-f", "{{join .Imports \"\\n\"}}\n{{join .TestImports \"\\n\"}}\n{{join .XTestImports \"\\n\"}}", repo+"/...")
-	cmd.Dir = filepath.Join(gopath, "src", repo)
+	cmd.Dir = dir
 	cmd.Env = passthroughEnv()
 	cmd.Stderr = os.Stderr
-
+	log.Println("findDependencies: Running", cmd, "in", cmd.Dir)
 	out, err := cmd.Output()
 	if err != nil {
 		log.Println("WARNING: In findDependencies:", fmt.Errorf("%q: %w", cmd.Args, err))
 		// See https://bugs.debian.org/992610
 		log.Printf("Retrying without appending \"/...\" to repo")
 		cmd = exec.Command("go", "list", "-e", "-f", "{{join .Imports \"\\n\"}}\n{{join .TestImports \"\\n\"}}\n{{join .XTestImports \"\\n\"}}", repo)
-		cmd.Dir = filepath.Join(gopath, "src", repo)
+		cmd.Dir = dir
 		cmd.Env = passthroughEnv()
 		cmd.Stderr = os.Stderr
 		out, err = cmd.Output()
@@ -931,6 +966,7 @@ func execMake(args []string, usage func()) {
 			pkgType = typeProgram
 			debsrc = debianNameFromGopkg(gopkg, pkgType, customProgPkgName, allowUnknownHoster)
 		} else {
+			log.Printf("Assuming you are packaging a library (because no main package is defined), use -type to override\n")
 			pkgType = typeLibrary
 		}
 	}
