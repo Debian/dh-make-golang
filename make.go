@@ -579,6 +579,7 @@ func shortHostName(gopkg string, allowUnknownHoster bool) (host string, err erro
 		"salsa.debian.org":     "debian",
 		"sigs.k8s.io":          "k8s-sigs",
 		"software.sslmate.com": "sslmate",
+		"src.agwa.name":        "agwa",
 		"zgo.at":               "zgoat",
 	}
 	fqdn, _, _ := strings.Cut(gopkg, "/")
