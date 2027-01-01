@@ -100,8 +100,14 @@ func pkgVersionFromGit(gitdir string, u *upstream, preferredRev string, forcePre
 			},
 		)
 
-		if forcePrerelease {
+		if u.version == "" {
+			log.Printf("WARNING: Latest tag %q does not contain a version number; falling back to snapshot version", latestTag)
+			u.hasRelease = false
+			u.isRelease = false
+			u.tag = ""
+		} else if forcePrerelease {
 			log.Printf("INFO: Force packaging master (prerelease) as requested by user")
+			u.isRelease = false
 			// Fallthrough to package @master (prerelease)
 		} else {
 			u.isRelease = true

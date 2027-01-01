@@ -104,3 +104,53 @@ func TestSnapshotVersion(t *testing.T) {
 		t.Logf("got %q, want %q", got, want)
 	}
 }
+
+func TestNonVersionTagFallsBackToSnapshot(t *testing.T) {
+	os.Setenv("TZ", "UTC")
+	defer os.Unsetenv("TZ")
+
+	tempdir, err := os.MkdirTemp("", "dh-make-golang-nonver")
+	if err != nil {
+		t.Fatalf("Could not create temp dir: %v", err)
+	}
+	defer os.RemoveAll(tempdir)
+
+	tempfile := filepath.Join(tempdir, "test")
+	if err := os.WriteFile(tempfile, []byte("testcase"), 0644); err != nil {
+		t.Fatalf("Could not write temp file %q: %v", tempfile, err)
+	}
+
+	gitCmdOrFatal(t, tempdir, "init", "--initial-branch=master")
+	gitCmdOrFatal(t, tempdir, "config", "user.email", "unittest@example.com")
+	gitCmdOrFatal(t, tempdir, "config", "user.name", "Unit Test")
+	gitCmdOrFatal(t, tempdir, "add", "test")
+	cmd := exec.Command("git", "commit", "-a", "-m", "initial commit")
+	cmd.Env = append(os.Environ(), "GIT_COMMITTER_DATE=2015-04-20T11:22:33")
+	cmd.Dir = tempdir
+	cmd.Stderr = os.Stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("Could not run %v: %v", cmd.Args, err)
+	}
+
+	gitCmdOrFatal(t, tempdir, "tag", "next")
+
+	for _, forcePrerelease := range []bool{false, true} {
+		var u upstream
+		got, err := pkgVersionFromGit(tempdir, &u, "", forcePrerelease)
+		if err != nil {
+			t.Fatalf("pkgVersionFromGit(forcePrerelease=%v) failed: %v", forcePrerelease, err)
+		}
+		if want := "0.0~git20150420."; !strings.HasPrefix(got, want) {
+			t.Errorf("pkgVersionFromGit(forcePrerelease=%v) = %q, want prefix %q", forcePrerelease, got, want)
+		}
+		if u.hasRelease {
+			t.Errorf("u.hasRelease = true, want false for non-version tag")
+		}
+		if u.isRelease {
+			t.Errorf("u.isRelease = true, want false for non-version tag")
+		}
+		if u.tag != "" {
+			t.Errorf("u.tag = %q, want empty string for non-version tag", u.tag)
+		}
+	}
+}
